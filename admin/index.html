@@ -1018,6 +1018,34 @@
     .fin-cat-track.ent .fin-cat-bar.pend { background: #e2b25c; }
     .fin-cat-sub { display: block; font-size: 11px; color: #b07a1c; margin-top: 3px; }
     .fin-tabela td.cat-nome { white-space: nowrap; }
+    .fut-scroll { overflow-x: auto; padding-top: 6px; }
+    .fut-grafico { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(46px, 1fr)); gap: 6px; padding-left: 68px; min-width: calc(var(--n) * 52px + 68px); }
+    .fut-grade { position: absolute; left: 0; right: 0; top: 22px; height: 220px; pointer-events: none; }
+    .fut-linha { position: absolute; left: 68px; right: 0; border-top: 1px solid #ece8e3; }
+    .fut-linha:first-child { border-top-color: #c4c2bd; }
+    .fut-linha span { position: absolute; right: calc(100% + 8px); top: -7px; font-size: 11px; color: #9a948e; white-space: nowrap; }
+    .fut-col { position: relative; background: none; border: none; padding: 0; font: inherit; color: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; border-radius: 8px; }
+    .fut-col:hover, .fut-col:focus-visible { background: rgba(0,0,0,0.025); outline: none; }
+    .fut-area { height: 242px; width: 100%; display: flex; align-items: flex-end; justify-content: center; padding-top: 22px; }
+    .fut-barra { position: relative; width: min(60%, 44px); display: flex; flex-direction: column; gap: 2px; }
+    .fut-seg { min-height: 3px; }
+    .fut-seg:first-of-type { border-radius: 4px 4px 0 0; }
+    .fut-seg.ok { background: var(--green); }
+    .fut-seg.pend { background: #e2b25c; }
+    .fut-valor { position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+    .fut-zero { color: #c4c2bd; font-size: 12px; margin-bottom: 4px; }
+    .fut-mes { font-size: 12px; margin-top: 8px; color: #4a4540; }
+    .fut-col.atual .fut-mes { font-weight: 700; color: var(--ink); }
+    .fut-n { font-size: 10px; color: #9a948e; min-height: 14px; margin-bottom: 4px; }
+    .fut-dica { display: none; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); z-index: 5; background: var(--ink); color: white; border-radius: 8px; padding: 10px 12px; font-size: 12px; text-align: left; min-width: 200px; box-shadow: 0 6px 20px rgba(0,0,0,0.18); pointer-events: none; }
+    .fut-col:hover .fut-dica, .fut-col:focus-visible .fut-dica { display: block; }
+    .fut-col:first-child + .fut-col .fut-dica { left: 0; transform: none; }
+    .fut-col:last-child .fut-dica { left: auto; right: 0; transform: none; }
+    .fut-dica strong { display: block; margin-bottom: 6px; }
+    .fut-dica div { display: flex; justify-content: space-between; gap: 14px; line-height: 1.7; }
+    .fut-dica span { display: inline-flex; align-items: center; gap: 6px; opacity: 0.85; }
+    .fut-dica i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+    .fut-dica hr { border: none; border-top: 1px solid rgba(255,255,255,0.2); margin: 6px 0; }
     .fin-legenda { display: flex; gap: 16px; font-size: 12px; color: #6b6661; flex-wrap: wrap; }
     .fin-legenda span { display: inline-flex; align-items: center; gap: 6px; }
     .fin-legenda i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
@@ -5183,6 +5211,7 @@
   let finMes = new Date().getMonth();
   let finAno = new Date().getFullYear();
   let finFiltro = 'todos';
+  let finHorizonte = 6;     // meses na visão "Próximos meses"
   let editingFinId = null;
   let finNovoCampanhaId = null; // quando o lançamento novo é um pagamento de campanha
 
@@ -5324,10 +5353,11 @@
     const ambitos = [['empresa', 'Empresa'], ['pessoal', 'Pessoal'], ['todos', 'Tudo junto']];
     document.getElementById('finAmbitoSeg').innerHTML = ambitos.map(([k, l]) =>
       `<button type="button" class="${finAmbito === k ? 'active' : ''}" onclick="setFinAmbito('${k}')">${l}</button>`).join('');
-    const visoes = [['mes', 'Mês a mês'], ['ano', 'Visão do ano']];
+    const visoes = [['mes', 'Mês a mês'], ['futuro', 'Próximos meses'], ['ano', 'Visão do ano']];
     document.getElementById('finVisaoSeg').innerHTML = visoes.map(([k, l]) =>
       `<button type="button" class="${finVisao === k ? 'active' : ''}" onclick="setFinVisao('${k}')">${l}</button>`).join('');
     if (finVisao === 'mes') renderFinMes();
+    else if (finVisao === 'futuro') renderFinFuturo();
     else renderFinAno();
   }
 
@@ -5600,6 +5630,116 @@
   }
 
   // ---------------- Visão do ano ----------------
+  // ---------- próximos meses: o que está previsto para entrar ----------
+  function setFinHorizonte(n) { finHorizonte = n; renderFin(); }
+
+  function renderFinFuturo() {
+    const body = document.getElementById('finBody');
+    const hoje = finHojeISO();
+    const h = finParseData(hoje);
+    const doAmbito = finDoAmbito();
+    const meses = [];
+    for (let k = 0; k < finHorizonte; k++) {
+      const a = h.a + Math.floor((h.m + k) / 12), m = (h.m + k) % 12;
+      const doMes = doAmbito.filter(r => { const p = finParseData(r.data); return p.a === a && p.m === m; });
+      const ent = doMes.filter(r => r.tipo === 'entrada');
+      const cats = {};
+      ent.forEach(r => { const c = finNomeCat(r); cats[c] = (cats[c] || 0) + (Number(r.valor) || 0); });
+      meses.push({
+        a, m, k,
+        recebido: finSoma(ent, r => r.status !== 'pendente'),
+        aReceber: finSoma(ent, r => r.status === 'pendente'),
+        aPagar: finSoma(doMes, r => r.tipo === 'saida' && r.status === 'pendente'),
+        n: finContaJobs(ent.filter(finConta)),
+        cats: Object.entries(cats).sort((x, y) => y[1] - x[1]),
+        pendentes: ent.filter(r => r.status === 'pendente')
+      });
+    }
+    meses.forEach(x => { x.total = x.recebido + x.aReceber; });
+
+    const totalPrev = meses.reduce((s, x) => s + x.total, 0);
+    const totalReceber = meses.reduce((s, x) => s + x.aReceber, 0);
+    const totalPagar = meses.reduce((s, x) => s + x.aPagar, 0);
+    const atrasadas = doAmbito.filter(r => r.tipo === 'entrada' && r.status === 'pendente' && r.data < `${h.a}-${String(h.m + 1).padStart(2, '0')}-01`);
+    const atrasado = finSoma(atrasadas, () => true);
+    const maior = meses.reduce((a, b) => (b.total > a.total ? b : a), meses[0]);
+
+    // escala do gráfico: arredonda para cima num número "bonito"
+    const maxBruto = Math.max(...meses.map(x => x.total), 0);
+    let max = 1000, divisoes = 4;
+    if (maxBruto > 0) {
+      const p = Math.pow(10, Math.floor(Math.log10(maxBruto)));
+      const n = maxBruto / p;
+      const passo = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10;
+      max = passo * p;
+      divisoes = passo === 2.5 || passo === 5 ? 5 : 4;   // linhas em valores redondos
+    }
+    const pct = v => (v / max * 100).toFixed(2);
+    const grade = Array.from({ length: divisoes + 1 }, (_, k) => k / divisoes).map(f =>
+      `<div class="fut-linha" style="bottom: ${f * 100}%;"><span>${f === 0 ? '0' : 'R$ ' + finCompacto(max * f)}</span></div>`).join('');
+
+    const colunas = meses.map(x => {
+      const nome = FIN_MESES_CURTO[x.m] + (x.a !== h.a || x.m === 0 ? ` ${String(x.a).slice(2)}` : '');
+      const dica = `
+        <strong>${FIN_MESES[x.m]} ${x.a}</strong>
+        ${x.cats.length ? x.cats.map(([c, v]) => `<div><span>${escRot(c)}</span><b>${finFmt(v)}</b></div>`).join('') : '<div><span>Nada lançado ainda</span></div>'}
+        ${x.total ? `<hr><div><span><i style="background: var(--green);"></i>Já recebido</span><b>${finFmt(x.recebido)}</b></div>
+        <div><span><i style="background: #e2b25c;"></i>A receber</span><b>${finFmt(x.aReceber)}</b></div>` : ''}
+        ${x.aPagar ? `<div><span><i style="background: var(--pink);"></i>A pagar</span><b>${finFmt(x.aPagar)}</b></div>` : ''}`;
+      return `
+        <button type="button" class="fut-col ${x.k === 0 ? 'atual' : ''}" onclick="finIrPara(${x.a}, ${x.m})" aria-label="${FIN_MESES[x.m]} ${x.a}: previsto ${finFmt(x.total)}">
+          <div class="fut-area">
+            ${x.total ? `<div class="fut-barra" style="height: ${pct(x.total)}%;">
+              <span class="fut-valor">${finCompacto(x.total)}</span>
+              ${x.aReceber ? `<div class="fut-seg pend" style="flex: ${x.aReceber};"></div>` : ''}
+              ${x.recebido ? `<div class="fut-seg ok" style="flex: ${x.recebido};"></div>` : ''}
+            </div>` : '<span class="fut-zero">—</span>'}
+          </div>
+          <span class="fut-mes">${nome}</span>
+          <span class="fut-n">${x.n ? `${x.n} ${finAmbito === 'empresa' ? (x.n === 1 ? 'job' : 'jobs') : 'entr.'}` : ''}</span>
+          <div class="fut-dica" role="tooltip">${dica}</div>
+        </button>`;
+    }).join('');
+
+    const lista = meses.filter(x => x.pendentes.length).map(x => `
+      <div class="fin-grupo pend" style="cursor: pointer;" onclick="finIrPara(${x.a}, ${x.m})">${FIN_MESES[x.m]} ${x.a} · ${finFmt(x.aReceber)} a receber</div>
+      ${x.pendentes.sort((a, b) => String(a.data).localeCompare(String(b.data))).map(finRowHtml).join('')}`).join('');
+
+    body.innerHTML = `
+      <div class="fin-periodo">
+        <span style="font-size: 13px; color: #77716b;">Mostrar</span>
+        <div class="fin-chips">${[3, 6, 12].map(n =>
+          `<button type="button" class="fin-chip ${finHorizonte === n ? 'active' : ''}" onclick="setFinHorizonte(${n})">${n} meses</button>`).join('')}</div>
+      </div>
+      <div class="fin-cards">
+        ${finCard(`Previsto em ${finHorizonte} meses`, totalPrev, 'c-green', `de ${FIN_MESES[h.m].toLowerCase()} a ${FIN_MESES[meses[meses.length - 1].m].toLowerCase()}`)}
+        ${finCard('Ainda a receber', totalReceber, 'c-amber', 'lançado como pendente')}
+        ${atrasado ? finCard('Atrasado', atrasado, 'c-red', `${atrasadas.length} de meses anteriores`) : ''}
+        ${finCard('Mês mais forte', maior.total ? FIN_MESES[maior.m] : '—', '', maior.total ? finFmt(maior.total) : 'nada previsto ainda')}
+        ${totalPagar ? finCard('A pagar no período', totalPagar, 'c-red') : ''}
+      </div>
+      <div class="fin-panel">
+        <div class="fin-panel-head">
+          <h3>Previsto para entrar, mês a mês</h3>
+          <div class="fin-legenda">
+            <span><i style="background: var(--green);"></i>Já recebido</span>
+            <span><i style="background: #e2b25c;"></i>A receber</span>
+          </div>
+        </div>
+        <div class="fut-scroll">
+          <div class="fut-grafico" style="--n: ${finHorizonte};">
+            <div class="fut-grade">${grade}</div>
+            ${colunas}
+          </div>
+        </div>
+        <p style="font-size: 11px; color: #9a948e; margin-top: 10px; line-height: 1.5;">Pela data prevista de pagamento de cada lançamento. Passe o mouse (ou toque) numa barra para ver de onde vem o dinheiro; clique para abrir o mês.</p>
+      </div>
+      <div class="fin-panel">
+        <div class="fin-panel-head"><h3>O que vai entrar</h3><strong style="color: #b07a1c;">${finFmt(totalReceber)}</strong></div>
+        ${lista || '<div class="empty-state">Nada a receber lançado para os próximos meses.<br>Lance um job com status “Pendente” e a data em que vai cair.</div>'}
+      </div>`;
+  }
+
   function renderFinAno() {
     const body = document.getElementById('finBody');
     const rows = finDoAmbito().filter(r => finParseData(r.data).a === finAno);
