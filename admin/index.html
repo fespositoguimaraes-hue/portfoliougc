@@ -740,6 +740,29 @@
     }
 
     /* ==================== AFILIADOS ==================== */
+    .meta-resumo { display: flex; align-items: center; gap: 18px; background: white; border: 1px solid var(--gray-light); border-radius: 12px; padding: 16px 18px; margin-bottom: 18px; flex-wrap: wrap; }
+    .meta-resumo-num { font-size: 28px; font-weight: 650; color: var(--green-dark); font-variant-numeric: tabular-nums; }
+    .meta-resumo-txt { font-size: 13px; color: #77716b; }
+    .meta-resumo-barra { flex: 1; min-width: 160px; height: 10px; background: var(--paper); border-radius: 6px; overflow: hidden; }
+    .meta-resumo-barra div { height: 100%; background: var(--green); border-radius: 6px; }
+    .meta-area { margin-bottom: 18px; }
+    .meta-area-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .meta-area-head h3 { font-size: 15px; margin: 0; }
+    .meta-area-head span { font-size: 12px; color: #8a847e; font-weight: 400; margin-left: 6px; }
+    .meta-lista { display: flex; flex-direction: column; gap: 8px; }
+    .meta { display: flex; gap: 12px; align-items: flex-start; background: white; border: 1px solid var(--gray-light); border-radius: 10px; padding: 12px 14px; }
+    .meta input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; padding: 0; flex-shrink: 0; accent-color: var(--green); cursor: pointer; }
+    .meta-corpo { flex: 1; min-width: 0; background: none; border: none; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
+    .meta-titulo { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+    .meta.feita { background: #f4f8f5; border-color: #d5e3d8; }
+    .meta.feita .meta-titulo { text-decoration: line-through; color: #6f8a77; }
+    .meta-info { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; color: #8a847e; }
+    .meta-prazo { background: var(--paper); border-radius: 20px; padding: 1px 9px; color: #6b6661; }
+    .meta-prog { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #6b6661; font-variant-numeric: tabular-nums; }
+    .meta-prog-barra { flex: 1; height: 8px; background: var(--paper); border-radius: 5px; overflow: hidden; }
+    .meta-prog-barra div { height: 100%; background: var(--green); border-radius: 5px; }
+    .meta-obs { font-size: 13px; color: #55504b; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .meta-vazio { font-size: 13px; color: #8a847e; padding: 4px 2px; }
     .est-atalhos { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
     .est-secao { background: var(--paper-warm); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; scroll-margin-top: 80px; }
     .est-secao-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
@@ -1442,6 +1465,12 @@
       </svg>
       Estratégia
     </button>
+    <button class="nav-item" data-tab="metas">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M4 22V4M4 4h13l-2 4 2 4H4"/>
+      </svg>
+      Metas
+    </button>
     <button class="nav-item" data-tab="calendario">
       <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2M3 9h18"/>
@@ -1832,6 +1861,56 @@
 </div>
 
 <!-- Modal: Adicionar/Editar afiliado -->
+<div class="modal" id="metaModal">
+  <div class="modal-content" style="max-width: 560px;">
+    <div class="modal-header">
+      <h2 id="metaModalTitle">Nova meta</h2>
+      <button class="modal-close" onclick="closeMetaModal()">×</button>
+    </div>
+
+    <div class="form-group">
+      <label for="metaTitulo">Meta</label>
+      <input type="text" id="metaTitulo" placeholder="Ex: Chegar a 20 mil seguidores">
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+      <div class="form-group">
+        <label for="metaArea">Área</label>
+        <select id="metaArea"></select>
+      </div>
+      <div class="form-group">
+        <label for="metaPrazo">Prazo (opcional)</label>
+        <select id="metaPrazo"></select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Dá para medir com número? (opcional)</label>
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
+        <input type="text" inputmode="decimal" id="metaAtual" placeholder="Onde está hoje" aria-label="Onde está hoje">
+        <input type="text" inputmode="decimal" id="metaAlvo" placeholder="Onde quer chegar" aria-label="Onde quer chegar">
+        <input type="text" id="metaUnidade" placeholder="Ex: seguidores" aria-label="Unidade">
+      </div>
+      <p style="font-size: 11px; color: #9a948e; margin-top: 6px;">Ex: hoje 10.362, quer chegar em 20.000 seguidores. Aí aparece a barra de progresso.</p>
+    </div>
+    <div class="form-group">
+      <label for="metaObs">Como chegar lá (opcional)</label>
+      <textarea id="metaObs" rows="4" placeholder="Passos, ideias, por que essa meta importa..."></textarea>
+    </div>
+    <label style="display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer;">
+      <input type="checkbox" id="metaFeita" style="width: auto; padding: 0;"> Meta cumprida
+    </label>
+
+    <div id="metaModalError" style="display: none; margin-top: 12px; padding: 10px 12px; background: #fbe9e9; color: #a33; border-radius: 6px; font-size: 13px;"></div>
+
+    <div style="display: flex; gap: 8px; justify-content: space-between; margin-top: 20px; flex-wrap: wrap;">
+      <button class="btn btn-secondary" id="metaDeleteBtn" style="color: #a33;" onclick="deleteMeta()">Apagar</button>
+      <div style="display: flex; gap: 8px; margin-left: auto;">
+        <button class="btn btn-secondary" onclick="closeMetaModal()">Cancelar</button>
+        <button class="btn btn-primary" id="metaSaveBtn" onclick="saveMeta()">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="estModal">
   <div class="modal-content" style="max-width: 560px;">
     <div class="modal-header">
@@ -2158,6 +2237,7 @@
       marcas: 'Marcas',
       prospeccao: 'Prospecção',
       estrategia: 'Estratégia de conteúdo',
+      metas: 'Metas do ano',
       calendario: 'Calendário',
       campanhas: 'Campanhas',
       checklist: 'Checklist',
@@ -2178,6 +2258,7 @@
     else if (tab === 'marcas') loadMarcas();
     else if (tab === 'prospeccao') loadProspeccao();
     else if (tab === 'estrategia') loadEstrategia();
+    else if (tab === 'metas') loadMetas();
     else if (tab === 'calendario') loadCalendario();
     else if (tab === 'campanhas') loadCampanhas();
     else if (tab === 'checklist') loadChecklist();
@@ -4852,6 +4933,220 @@
       const { error } = await supabase.from('roteiros').delete().eq('id', id);
       if (error) throw error;
       loadRoteiros();
+    } catch (err) {
+      console.error(err);
+      alert('Erro ao apagar: ' + err.message);
+    }
+  }
+
+  // ========================================================================
+  // METAS DO ANO
+  // ========================================================================
+  // Lista de metas por ano (tabela metas), agrupadas por área.
+  // Meta com "alvo" ganha barra de progresso (atual / alvo).
+
+  let metaCache = [];
+  let metaAno = null;
+  let editingMetaId = null;
+  const META_AREAS = [
+    { key: 'trabalho', label: '💼 Trabalho e UGC' },
+    { key: 'instagram', label: '📱 Instagram e conteúdo' },
+    { key: 'dinheiro', label: '💰 Dinheiro' },
+    { key: 'saude', label: '🏃‍♀️ Saúde e corpo' },
+    { key: 'pessoal', label: '🌱 Pessoal' },
+    { key: 'viagens', label: '✈️ Viagens' },
+    { key: 'estudos', label: '📚 Estudos' },
+    { key: 'outros', label: '✨ Outros' }
+  ];
+  const META_PRAZOS = ['', '1º trimestre', '2º trimestre', '3º trimestre', '4º trimestre',
+    'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
+  function metaNum(v) {
+    if (v === null || v === undefined || String(v).trim() === '') return null;
+    const n = Number(String(v).replace(/\./g, '').replace(',', '.'));
+    return isNaN(n) ? null : n;
+  }
+  function metaFmtNum(v) { return Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 2 }); }
+  function metaPct(m) {
+    if (m.feita) return 1;
+    if (m.alvo === null || m.alvo === undefined || Number(m.alvo) === 0) return null;
+    return Math.max(0, Math.min(1, (Number(m.atual) || 0) / Number(m.alvo)));
+  }
+
+  async function loadMetas() {
+    const content = document.querySelector('.content');
+    try {
+      const { data, error } = await supabase.from('metas').select('*').order('criado_em');
+      if (error) throw error;
+      metaCache = data || [];
+      if (!metaAno) {
+        // em novembro e dezembro já abre no ano que vem
+        const d = new Date();
+        metaAno = d.getMonth() >= 10 ? d.getFullYear() + 1 : d.getFullYear();
+      }
+      renderMetas();
+    } catch (err) {
+      console.error(err);
+      content.innerHTML = /metas/i.test(err.message || '')
+        ? '<div class="error-message">Falta criar a tabela de metas. Rode o arquivo <strong>criar-metas.sql</strong> no SQL Editor do Supabase e recarregue esta página.</div>'
+        : `<div class="error-message">Erro ao carregar as metas: ${escRot(err.message)}</div>`;
+    }
+  }
+
+  function setMetaAno(a) { metaAno = a; renderMetas(); }
+
+  function renderMetas() {
+    const content = document.querySelector('.content');
+    const atual = new Date().getFullYear();
+    const anos = [...new Set([atual, atual + 1, metaAno, ...metaCache.map(m => m.ano)])].sort();
+    const doAno = metaCache.filter(m => m.ano === metaAno);
+    const feitas = doAno.filter(m => m.feita).length;
+    // progresso geral: média do progresso de cada meta (sem número conta 0 ou 100%)
+    const geral = doAno.length ? doAno.reduce((s, m) => s + (metaPct(m) ?? 0), 0) / doAno.length : 0;
+
+    const areas = META_AREAS.map(area => {
+      const itens = doAno.filter(m => (m.area || 'outros') === area.key)
+        .sort((a, b) => Number(a.feita) - Number(b.feita));
+      if (!itens.length) return '';
+      return `
+        <div class="meta-area">
+          <div class="meta-area-head">
+            <h3>${area.label}<span>${itens.filter(m => m.feita).length}/${itens.length}</span></h3>
+            <button type="button" class="btn btn-secondary est-add" onclick="openMetaModal(null, '${area.key}')">+ Meta</button>
+          </div>
+          <div class="meta-lista">${itens.map(metaHtml).join('')}</div>
+        </div>`;
+    }).join('');
+
+    content.innerHTML = `
+      <div class="fin-top">
+        <div class="fin-chips">${anos.map(a =>
+          `<button type="button" class="fin-chip ${a === metaAno ? 'active' : ''}" onclick="setMetaAno(${a})">${a}</button>`).join('')}</div>
+        <button class="btn btn-primary" style="padding: 9px 14px;" onclick="openMetaModal()">+ Nova meta</button>
+      </div>
+      ${doAno.length ? `
+        <div class="meta-resumo">
+          <div><div class="meta-resumo-num">${feitas}/${doAno.length}</div><div class="meta-resumo-txt">metas cumpridas em ${metaAno}</div></div>
+          <div class="meta-resumo-barra" title="Progresso geral: ${Math.round(geral * 100)}%"><div style="width: ${(geral * 100).toFixed(1)}%;"></div></div>
+          <div class="meta-resumo-txt"><strong style="color: var(--ink);">${Math.round(geral * 100)}%</strong> do caminho</div>
+        </div>
+        ${areas}` : `
+        <div class="empty-state">Nenhuma meta para ${metaAno} ainda.<br>Clique em “+ Nova meta” para escrever a primeira.</div>`}`;
+  }
+
+  function metaHtml(m) {
+    const pct = metaPct(m);
+    const temNum = m.alvo !== null && m.alvo !== undefined;
+    const prog = temNum ? `
+      <div class="meta-prog">
+        <div class="meta-prog-barra"><div style="width: ${(pct * 100).toFixed(1)}%;"></div></div>
+        <span>${metaFmtNum(m.atual || 0)} / ${metaFmtNum(m.alvo)}${m.unidade ? ' ' + escRot(m.unidade) : ''} · ${Math.round(pct * 100)}%</span>
+      </div>` : '';
+    return `
+      <div class="meta ${m.feita ? 'feita' : ''}">
+        <input type="checkbox" ${m.feita ? 'checked' : ''} aria-label="Cumprida: ${escRot(m.titulo)}" onchange="toggleMetaFeita(${m.id}, this.checked)">
+        <button type="button" class="meta-corpo" onclick="openMetaModal(${m.id})" title="Clique para editar">
+          <span class="meta-titulo">${escRot(m.titulo)}</span>
+          ${m.prazo ? `<span class="meta-info"><span class="meta-prazo">até ${escRot(m.prazo)}</span></span>` : ''}
+          ${prog}
+          ${m.obs ? `<span class="meta-obs">${escRot(m.obs)}</span>` : ''}
+        </button>
+      </div>`;
+  }
+
+  async function toggleMetaFeita(id, feita) {
+    const m = metaCache.find(x => x.id === id);
+    if (!m) return;
+    m.feita = feita;
+    renderMetas();
+    try {
+      const { error } = await supabase.from('metas').update({ feita }).eq('id', id);
+      if (error) throw error;
+    } catch (err) {
+      console.error(err);
+      m.feita = !feita;
+      renderMetas();
+      alert('Erro ao salvar: ' + err.message);
+    }
+  }
+
+  function openMetaModal(id, area) {
+    editingMetaId = id || null;
+    const m = editingMetaId ? metaCache.find(x => x.id === editingMetaId) : null;
+    document.getElementById('metaArea').innerHTML = META_AREAS.map(a => `<option value="${a.key}">${a.label}</option>`).join('');
+    document.getElementById('metaPrazo').innerHTML = META_PRAZOS.map(p => `<option value="${p}">${p || 'Sem prazo'}</option>`).join('');
+    document.getElementById('metaModalTitle').textContent = m ? 'Editar meta' : `Nova meta para ${metaAno}`;
+    document.getElementById('metaTitulo').value = m?.titulo || '';
+    document.getElementById('metaArea').value = m?.area || area || 'trabalho';
+    document.getElementById('metaPrazo').value = m?.prazo || '';
+    document.getElementById('metaAtual').value = m && m.atual !== null && m.atual !== undefined ? metaFmtNum(m.atual) : '';
+    document.getElementById('metaAlvo').value = m && m.alvo !== null && m.alvo !== undefined ? metaFmtNum(m.alvo) : '';
+    document.getElementById('metaUnidade').value = m?.unidade || '';
+    document.getElementById('metaObs').value = m?.obs || '';
+    document.getElementById('metaFeita').checked = !!m?.feita;
+    document.getElementById('metaDeleteBtn').style.display = m ? '' : 'none';
+    document.getElementById('metaModalError').style.display = 'none';
+    document.getElementById('metaModal').classList.add('show');
+    document.getElementById('metaTitulo').focus();
+  }
+
+  function closeMetaModal() {
+    document.getElementById('metaModal').classList.remove('show');
+  }
+
+  async function saveMeta() {
+    const titulo = document.getElementById('metaTitulo').value.trim();
+    const errBox = document.getElementById('metaModalError');
+    const alvo = metaNum(document.getElementById('metaAlvo').value);
+    const atualTxt = document.getElementById('metaAtual').value;
+    const atual = metaNum(atualTxt);
+    let erro = '';
+    if (!titulo) erro = 'Escreva a meta.';
+    else if (String(document.getElementById('metaAlvo').value).trim() && alvo === null) erro = 'O "onde quer chegar" precisa ser um número.';
+    else if (String(atualTxt).trim() && atual === null) erro = 'O "onde está hoje" precisa ser um número.';
+    if (erro) { errBox.textContent = erro; errBox.style.display = 'block'; return; }
+
+    const payload = {
+      titulo,
+      area: document.getElementById('metaArea').value,
+      prazo: document.getElementById('metaPrazo').value || null,
+      alvo,
+      atual: alvo === null ? null : (atual ?? 0),
+      unidade: document.getElementById('metaUnidade').value.trim() || null,
+      obs: document.getElementById('metaObs').value.trim() || null,
+      feita: document.getElementById('metaFeita').checked
+    };
+    if (!editingMetaId) payload.ano = metaAno;
+
+    const btn = document.getElementById('metaSaveBtn');
+    btn.disabled = true;
+    btn.textContent = 'Salvando...';
+    try {
+      const { error } = editingMetaId
+        ? await supabase.from('metas').update(payload).eq('id', editingMetaId)
+        : await supabase.from('metas').insert(payload);
+      if (error) throw error;
+      closeMetaModal();
+      loadMetas();
+    } catch (err) {
+      console.error(err);
+      errBox.textContent = 'Erro ao salvar: ' + err.message;
+      errBox.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Salvar';
+    }
+  }
+
+  async function deleteMeta() {
+    if (!editingMetaId) return;
+    const m = metaCache.find(x => x.id === editingMetaId);
+    if (!confirm(`Apagar a meta "${m ? m.titulo : ''}"? Não dá para desfazer.`)) return;
+    try {
+      const { error } = await supabase.from('metas').delete().eq('id', editingMetaId);
+      if (error) throw error;
+      closeMetaModal();
+      loadMetas();
     } catch (err) {
       console.error(err);
       alert('Erro ao apagar: ' + err.message);
