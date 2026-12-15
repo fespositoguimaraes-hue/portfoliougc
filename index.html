@@ -1793,7 +1793,7 @@
     "Blend Cacao", "The Coffees", "Jaboo", "Don Cream", "Wine", "Alergoshop",
     "Hoomy", "Diego Grandi Foto e Arte", "Madel Home", "Let's Eat It", "Vinagreen", "Coala",
     "639hertz", "Pierre", "Quem Disse, Berenice?", "Ella", "Luzze", "Orbis",
-    "Passageiro de Primeira", "Casarão Villa Império", "Melhor Seguro", "Mary Kay", "Avatim", "Pier Seguros", "Sleepo", "Beyoung", "Duo Gourmet", "Alvonolegis"
+    "Passageiro de Primeira", "Casarão Villa Império", "Melhor Seguro", "Mary Kay", "Avatim", "Pier Seguros", "Sleepo", "Beyoung", "Duo Gourmet", "Alvonolegis", "Coza", "Brinox"
   ];
 
   // Faixa animada com os títulos dos serviços (rolagem contínua).
@@ -1830,13 +1830,13 @@
 
   // Nichos atendidos. "key" é usado internamente pelo filtro, "label" é o texto exibido.
   var niches = [
+    { key: "tech", label: "Tech" },
     { key: "beleza", label: "Beleza" },
     { key: "bem-estar", label: "Bem-estar & Fit" },
     { key: "moda", label: "Moda" },
     { key: "comida", label: "Comida" },
     { key: "bebidas", label: "Bebidas e Drinks" },
     { key: "viagem", label: "Viagem e Hospedagem" },
-    { key: "tech", label: "Tech" },
     { key: "casa", label: "Casa e Decoração" },
     { key: "pet", label: "Pet" },
     { key: "mobilidade", label: "Mobilidade" },
@@ -1847,6 +1847,15 @@
   // Trabalhos da galeria (seção 4). Duplique um objeto para adicionar mais trabalhos
   // no mesmo nicho. "niche" precisa bater com um dos "key" da lista acima.
   var gallery = [
+    { niche: "tech", title: "639hertz", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/V2O-DVwMAgM" },
+    { niche: "tech", title: "Canva", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/Cf6AJrcrl3M" },
+    { niche: "tech", title: "Canva", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/EOkQ4TV2uNY" },
+    { niche: "tech", title: "Canva", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/EbXRmSsTXOg" },
+    { niche: "tech", title: "Wix", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/cjWEI6ML2a4" },
+    { niche: "tech", title: "Meta AI", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/fDs33XRHoL8" },
+    { niche: "tech", title: "Pierre", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/mxXapiC4jH4" },
+    { niche: "tech", title: "Pier Seguradora", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/dMtTH6F7ZtA" },
+    { niche: "tech", title: "Alvonolegis", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/LV76FMK1IRM" },
     { niche: "beleza", title: "Avon", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/b_z_vyop1HA" },
     { niche: "beleza", title: "Eucerin", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/_MUli28JSV0" },
     { niche: "beleza", title: "Etat Pur", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/-Rhy1Ab-bbU" },
@@ -1890,17 +1899,8 @@
     { niche: "casa", title: "Madel Home", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/46bq1epc4Ic" },
     { niche: "casa", title: "Let's Eat It", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/_gVCV33_iEw" },
     { niche: "casa", title: "Let's Eat It", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/93cUr04KV0s" },
-    { niche: "casa", title: "Vinagreen", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/h7ScNx-y6Nk" },
-    { niche: "casa", title: "Coala", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/xXXHGcqwkfA" },
-    { niche: "tech", title: "639hertz", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/V2O-DVwMAgM" },
-    { niche: "tech", title: "Canva", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/Cf6AJrcrl3M" },
-    { niche: "tech", title: "Canva", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/EOkQ4TV2uNY" },
-    { niche: "tech", title: "Canva", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/EbXRmSsTXOg" },
-    { niche: "tech", title: "Wix", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/cjWEI6ML2a4" },
-    { niche: "tech", title: "Meta AI", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/fDs33XRHoL8" },
-    { niche: "tech", title: "Pierre", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/mxXapiC4jH4" },
-    { niche: "tech", title: "Pier Seguradora", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/dMtTH6F7ZtA" },
-    { niche: "tech", title: "Alvonolegis", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/LV76FMK1IRM" },
+    { niche: "casa", title: "Coza", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/YoVsA_CB0lw" },
+    { niche: "casa", title: "Brinox", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/tp_IAUi54QI" },
     { niche: "maquiagem", title: "Quem Disse, Berenice?", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/GPEmrdBymhc" },
     { niche: "maquiagem", title: "Quem Disse, Berenice?", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/APFR00SshN0" },
     { niche: "mobilidade", title: "Leapmotor", format: "vídeo UGC 9:16", link: "https://youtube.com/shorts/sFjJ7IlG6r0" },
