@@ -1665,6 +1665,32 @@
   </div>
 </div>
 
+<!-- Modal: Nova senha (aparece quando entra pelo link "Recuperar" do e-mail) -->
+<div class="modal" id="novaSenhaModal">
+  <div class="modal-content" style="max-width: 400px;">
+    <div class="modal-header">
+      <h2>Crie sua nova senha</h2>
+    </div>
+    <p style="font-size: 13px; line-height: 1.6; margin-bottom: 12px;">Você entrou pelo link de recuperação. Escolha uma senha nova para usar nas próximas vezes.</p>
+    <div class="form-group">
+      <label for="novaSenha1">Nova senha</label>
+      <input type="password" id="novaSenha1" autocomplete="new-password" minlength="6">
+    </div>
+    <div class="form-group">
+      <label for="novaSenha2">Repita a nova senha</label>
+      <input type="password" id="novaSenha2" autocomplete="new-password" minlength="6">
+    </div>
+    <label style="display: flex; gap: 6px; align-items: center; font-size: 12px; margin-top: 4px;">
+      <input type="checkbox" id="novaSenhaVer" style="width: auto;"> Mostrar senha
+    </label>
+    <p id="novaSenhaMsg" style="font-size: 13px; margin-top: 10px; min-height: 18px;"></p>
+    <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px;">
+      <button class="btn btn-secondary" onclick="fecharNovaSenha()">Agora não</button>
+      <button class="btn btn-primary" id="novaSenhaSalvar" onclick="salvarNovaSenha()">Salvar senha</button>
+    </div>
+  </div>
+</div>
+
 <!-- Modal: Adicionar/Editar lançamento financeiro -->
 <div class="modal" id="finModal">
   <div class="modal-content" style="max-width: 560px;">
@@ -2191,8 +2217,15 @@
   // ========================================================================
 
   async function initAdmin() {
+    // Entrou pelo link "Recuperar" do e-mail? (o Supabase manda type=recovery no endereço)
+    const veioDaRecuperacao = /type=recovery/.test(window.location.hash + window.location.search);
+
     // Inicializar Supabase
     supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') abrirNovaSenha();
+    });
+    if (veioDaRecuperacao) setTimeout(abrirNovaSenha, 0);
 
     // Verificar sessão
     const { data: { session } } = await supabase.auth.getSession();
@@ -2212,6 +2245,53 @@
 
     // Carregar primeira aba
     loadTab('portfolio');
+  }
+
+  // ========================================================================
+  // NOVA SENHA (depois do link de recuperação)
+  // ========================================================================
+
+  function abrirNovaSenha() {
+    const modal = document.getElementById('novaSenhaModal');
+    if (modal.classList.contains('show')) return;
+    document.getElementById('novaSenha1').value = '';
+    document.getElementById('novaSenha2').value = '';
+    document.getElementById('novaSenhaMsg').textContent = '';
+    modal.classList.add('show');
+    setTimeout(() => document.getElementById('novaSenha1').focus(), 50);
+  }
+
+  function fecharNovaSenha() {
+    document.getElementById('novaSenhaModal').classList.remove('show');
+  }
+
+  document.addEventListener('change', (e) => {
+    if (e.target.id !== 'novaSenhaVer') return;
+    const tipo = e.target.checked ? 'text' : 'password';
+    document.getElementById('novaSenha1').type = tipo;
+    document.getElementById('novaSenha2').type = tipo;
+  });
+
+  async function salvarNovaSenha() {
+    const s1 = document.getElementById('novaSenha1').value;
+    const s2 = document.getElementById('novaSenha2').value;
+    const msg = document.getElementById('novaSenhaMsg');
+    const btn = document.getElementById('novaSenhaSalvar');
+    msg.style.color = 'var(--pink-dark)';
+    if (s1.length < 6) { msg.textContent = 'A senha precisa ter pelo menos 6 caracteres.'; return; }
+    if (s1 !== s2) { msg.textContent = 'As duas senhas não são iguais.'; return; }
+    btn.disabled = true;
+    btn.textContent = 'Salvando...';
+    const { error } = await supabase.auth.updateUser({ password: s1 });
+    btn.disabled = false;
+    btn.textContent = 'Salvar senha';
+    if (error) {
+      msg.textContent = 'Não consegui salvar: ' + error.message;
+      return;
+    }
+    msg.style.color = 'var(--green-dark)';
+    msg.textContent = 'Senha salva! Use essa senha nas próximas vezes.';
+    setTimeout(fecharNovaSenha, 1800);
   }
 
   // ========================================================================
