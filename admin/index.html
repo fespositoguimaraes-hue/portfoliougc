@@ -4014,7 +4014,7 @@
     const nomeMes = campMes ? `${FIN_MESES[campMes.m].toLowerCase()}/${campMes.a}` : '';
     document.getElementById('campPeriodo').innerHTML = campPeriodoHtml();
 
-    // fechado e recebido seguem o mês escolhido; a receber e atrasado somam tudo
+    // fechado, recebido e a receber seguem o mês escolhido; atrasado soma tudo
     const tot = (lista, k) => lista.reduce((s, x) => s + x.r[k], 0);
     const pagasNoMes = campParcelas.filter(p => {
       if (p.status === 'pendente') return false;
@@ -4023,13 +4023,22 @@
       return d.a === campMes.a && d.m === campMes.m;
     });
     const recebidoMes = finSoma(pagasNoMes, () => true);
+    // a receber: parcelas pendentes com vencimento no mês escolhido (ou todas, em "Todos os meses")
+    const pendentesNoMes = campParcelas.filter(p => {
+      if (p.status !== 'pendente') return false;
+      if (!campMes) return true;
+      const d = finParseData(p.vencimento || p.data);
+      return d.a === campMes.a && d.m === campMes.m;
+    });
+    const aReceberMes = finSoma(pendentesNoMes, () => true);
+    const nCampReceber = new Set(pendentesNoMes.map(p => p.campanha_id)).size;
     const nAtrasadas = resumos.filter(x => x.r.atrasadas.length).length;
     const emProducao = doMes.filter(x => x.c.status !== 'Entregue').length;
     const naoBatem = resumos.filter(x => x.r.diferenca !== 0).length;
     document.getElementById('campCards').innerHTML = `
       ${finCard(campMes ? 'Fechado no mês' : 'Total fechado', tot(doMes, 'valor'), '', `${doMes.length} ${doMes.length === 1 ? 'campanha' : 'campanhas'}${campMes ? ' em ' + nomeMes : ''} · ${emProducao} em produção`)}
       ${finCard(campMes ? 'Recebido no mês' : 'Recebido', recebidoMes, 'c-green', campMes ? `pagamentos que caíram em ${nomeMes}` : '')}
-      ${finCard('A receber', tot(resumos, 'aReceber'), 'c-amber', 'todas as campanhas')}
+      ${finCard(campMes ? 'A receber no mês' : 'A receber', aReceberMes, 'c-amber', campMes ? (nCampReceber ? `previsto para ${nomeMes} · ${nCampReceber} ${nCampReceber === 1 ? 'campanha' : 'campanhas'}` : `nada previsto para ${nomeMes}`) : 'todas as campanhas')}
       ${finCard('Atrasado', tot(resumos, 'atrasado'), 'c-red', nAtrasadas ? `${nAtrasadas} ${nAtrasadas === 1 ? 'campanha' : 'campanhas'} · todos os meses` : 'nada atrasado')}
       ${naoBatem ? finCard('Não batem', `${naoBatem}`, 'c-red', 'campanhas com valor diferente dos pagamentos') : ''}
     `;
