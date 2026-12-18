@@ -4043,6 +4043,7 @@
     document.getElementById('campCards').innerHTML = `
       ${finCard(campMes ? 'Fechado no mês' : 'Total fechado', tot(doMes, 'valor'), '', `${doMes.length} ${doMes.length === 1 ? 'campanha' : 'campanhas'}${campMes ? ' em ' + nomeMes : ''} · ${emProducao} em produção`)}
       ${finCard(campMes ? 'Recebido no mês' : 'Recebido', recebidoMes, 'c-green', campMes ? `pagamentos que caíram em ${nomeMes}` : '')}
+      ${campMes ? finCard('A receber (geral)', tot(resumos, 'aReceber'), 'c-amber', 'todas as campanhas, de qualquer mês') : ''}
       ${finCard(campMes ? 'A receber no mês' : 'A receber', aReceberMes, 'c-amber', campMes ? (nCampReceber ? `previsto para ${nomeMes} · ${nCampReceber} ${nCampReceber === 1 ? 'campanha' : 'campanhas'}` : `nada previsto para ${nomeMes}`) : 'todas as campanhas')}
       ${finCard('Atrasado', tot(resumos, 'atrasado'), 'c-red', nAtrasadas ? `${nAtrasadas} ${nAtrasadas === 1 ? 'campanha' : 'campanhas'} · todos os meses` : 'nada atrasado')}
       ${naoBatem ? finCard('Não batem', `${naoBatem}`, 'c-red', 'campanhas com valor diferente dos pagamentos') : ''}
@@ -4086,6 +4087,31 @@
     }
     const aviso = campMes && ignoraMes
       ? '<p style="font-size: 12.5px; color: #77716b; margin: 0 0 10px;">Mostrando campanhas de todos os meses.</p>' : '';
+    if (campFiltro === 'receber' && campMes) {
+      // separa: o que entra no mês escolhido, o que está programado para depois e o que ficou de meses anteriores
+      const chaveSel = campMes.a * 12 + campMes.m;
+      const chave = p => { const d = finParseData(p.vencimento || p.data); return d.a * 12 + d.m; };
+      const grupos = { mes: [], depois: [], antes: [] };
+      lista.forEach(x => {
+        const ks = x.r.parcelas.filter(p => p.status === 'pendente').map(chave);
+        const g = ks.includes(chaveSel) ? 'mes' : ks.some(k => k > chaveSel) ? 'depois' : 'antes';
+        const soma = finSoma(x.r.parcelas, p => p.status === 'pendente' &&
+          (g === 'mes' ? chave(p) === chaveSel : g === 'depois' ? chave(p) > chaveSel : chave(p) < chaveSel));
+        grupos[g].push({ ...x, soma });
+      });
+      const titulos = {
+        mes: `Entra em ${nomeMes}`,
+        depois: `Programadas para depois de ${nomeMes}`,
+        antes: 'Ficaram de meses anteriores (atrasadas)'
+      };
+      box.innerHTML = ['mes', 'depois', 'antes'].filter(g => grupos[g].length).map(g => {
+        const total = grupos[g].reduce((t, x) => t + x.soma, 0);
+        const n = grupos[g].length;
+        return `<div class="fin-grupo pend camp-grupo-${g}">${titulos[g]} · ${n} ${n === 1 ? 'campanha' : 'campanhas'} · ${finFmt(total)}</div>` +
+          grupos[g].map(({ c, r }) => campCardHtml(c, r)).join('');
+      }).join('');
+      return;
+    }
     box.innerHTML = aviso + lista.map(({ c, r }) => campCardHtml(c, r)).join('');
   }
 
