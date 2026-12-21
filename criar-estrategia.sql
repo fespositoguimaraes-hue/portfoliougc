@@ -1,7 +1,7 @@
 -- ============================================================================
 -- ABA "ESTRATÉGIA" DO ADMIN: cria a tabela da estratégia de conteúdo
 -- ============================================================================
--- secao = objetivos | publico | temas | quadros | assuntos | afiliados | tom | rotina
+-- secao = objetivos | publico | temas | comunicar | formatos | quadros | assuntos | afiliados | tom | rotina
 --
 -- Só você (logada no admin) consegue ver, criar, editar e apagar.
 -- Visitantes do site não têm acesso nenhum a esta tabela.

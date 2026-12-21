@@ -777,6 +777,8 @@
     .est-card-texto { font-size: 13px; color: #55504b; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
     .est-vazio { font-size: 13px; color: #8a847e; padding: 4px 2px; }
     .est-marcas { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px; font-size: 12px; color: #8a847e; }
+    .est-sug { background: transparent; border: 1px dashed #c9c2b9; border-radius: 20px; padding: 3px 10px; font-size: 12px; color: var(--ink); cursor: pointer; font-family: inherit; }
+    .est-sug:hover { border-color: var(--pink-dark); color: var(--pink-dark); }
     .est-marca { background: white; border: 1px solid var(--gray-light); border-radius: 20px; padding: 3px 10px; font-size: 12px; color: var(--ink); }
     @media (max-width: 640px) { .est-secao { padding: 14px; } }
     .afil-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
@@ -5286,6 +5288,24 @@
     { key: 'objetivos', label: 'Objetivos', dica: 'Onde você quer chegar com o perfil.', titulo: 'Ex: Chegar a 10 mil seguidores', detalhe: 'Prazo ou meta', exDetalhe: 'Ex: até junho/2027', exTexto: 'Por que isso importa, como vai medir...' },
     { key: 'publico', label: 'Público', dica: 'Para quem você fala: quem te segue e quem você quer atrair.', titulo: 'Ex: Mulheres de 25 a 35 que querem virar UGC', detalhe: 'Detalhe', exDetalhe: 'Ex: público principal', exTexto: 'O que essa pessoa busca, dores, desejos...' },
     { key: 'temas', label: 'Temas e pilares', dica: 'Os grandes temas do perfil. Tudo o que você posta cabe em um deles.', titulo: 'Ex: Bastidores de UGC', detalhe: 'Quanto do conteúdo', exDetalhe: 'Ex: 40% dos posts', exTexto: 'O que entra neste tema...' },
+    { key: 'comunicar', label: 'Jeitos de comunicar', dica: 'A matriz de conteúdo: com que intenção cada post fala com o público. Os 4 clássicos são educar, inspirar, entreter e convencer (vender).', titulo: 'Ex: Educar', detalhe: 'Quanto do conteúdo', exDetalhe: 'Ex: 40% dos posts', exTexto: 'O que é, exemplos de posts, quando usar...',
+      sugestoes: [
+        { titulo: 'Educar', texto: 'Ensinar algo útil: dicas, passo a passo, bastidores de como faço. Gera salvamentos e autoridade.' },
+        { titulo: 'Inspirar', texto: 'Mostrar resultados, rotina e jornada para motivar quem me segue. Gera conexão e compartilhamentos.' },
+        { titulo: 'Entreter', texto: 'Humor, trends, POVs e situações do dia a dia. Gera alcance e novos seguidores.' },
+        { titulo: 'Convencer (vender)', texto: 'Levar à ação: indicar produto, afiliado, serviço ou publi, com prova e chamada clara.' }
+      ] },
+    { key: 'formatos', label: 'Formatos de conteúdo', dica: 'Os jeitos de montar o post: vlog, review, POV, carrossel...', titulo: 'Ex: Vlog', detalhe: 'Onde e com que frequência', exDetalhe: 'Ex: Reels · 1x por semana', exTexto: 'Como é feito, para qual jeito de comunicar funciona melhor...',
+      sugestoes: [
+        { titulo: 'Vlog', detalhe: 'Reels / stories', texto: 'Dia a dia mostrado em sequência. Bom para inspirar e entreter.' },
+        { titulo: 'Review', detalhe: 'Reels', texto: 'Opinião sincera sobre um produto, com prós e contras. Bom para convencer.' },
+        { titulo: 'POV', detalhe: 'Reels', texto: 'Situação encenada do ponto de vista de quem assiste. Bom para entreter.' },
+        { titulo: 'Carrossel', detalhe: 'Feed', texto: 'Conteúdo em várias telas, fácil de salvar. Bom para educar.' },
+        { titulo: 'Tutorial / passo a passo', detalhe: 'Reels / carrossel', texto: 'Mostrar como fazer algo do início ao fim. Bom para educar.' },
+        { titulo: 'Unboxing / recebidos', detalhe: 'Reels / stories', texto: 'Abrir e mostrar o que chegou. Bom para entreter e convencer.' },
+        { titulo: 'Antes e depois', detalhe: 'Reels', texto: 'Mostrar a transformação. Bom para inspirar e convencer.' },
+        { titulo: 'Trend', detalhe: 'Reels', texto: 'Áudio ou formato do momento adaptado ao meu nicho. Bom para alcance.' }
+      ] },
     { key: 'quadros', label: 'Quadros', dica: 'Séries fixas que se repetem e o público reconhece.', titulo: 'Ex: Terça do Recebidinho', detalhe: 'Frequência e formato', exDetalhe: 'Ex: toda terça · Reels', exTexto: 'Como funciona o quadro, estrutura, gancho padrão...' },
     { key: 'assuntos', label: 'Assuntos', dica: 'Os assuntos que você fala dentro de cada tema.', titulo: 'Ex: Quanto cobrar por um vídeo UGC', detalhe: 'Tema', exDetalhe: 'Ex: Bastidores de UGC', exTexto: 'Ângulos, referências, o que já falou...' },
     { key: 'afiliados', label: 'Afiliados no conteúdo', dica: 'Como as marcas de afiliada entram nos seus posts e stories.', titulo: 'Ex: Sleepo no conteúdo de rotina da noite', detalhe: 'Onde divulgar', exDetalhe: 'Ex: stories 2x por semana', exTexto: 'Como encaixar sem parecer propaganda...' },
@@ -5323,6 +5343,11 @@
       const itens = estCache.filter(i => i.secao === sec.key);
       const marcas = sec.key === 'afiliados' && estMarcas.length
         ? `<div class="est-marcas">Afiliadas ativas: ${estMarcas.map(m => `<span class="est-marca">${escRot(m)}</span>`).join('')}</div>` : '';
+      // sugestões que ainda não foram adicionadas: um clique abre o cartão já preenchido
+      const faltam = (sec.sugestoes || []).map((sg, ix) => ({ sg, ix }))
+        .filter(({ sg }) => !itens.some(i => (i.titulo || '').trim().toLowerCase() === sg.titulo.toLowerCase()));
+      const sugestoes = faltam.length
+        ? `<div class="est-marcas">Sugestões: ${faltam.map(({ sg, ix }) => `<button type="button" class="est-sug" onclick="openEstModal(null, '${sec.key}', ${ix})">+ ${escRot(sg.titulo)}</button>`).join('')}</div>` : '';
       return `
         <section class="est-secao" id="est-${sec.key}">
           <div class="est-secao-head">
@@ -5330,6 +5355,7 @@
             <button type="button" class="btn btn-secondary est-add" onclick="openEstModal(null, '${sec.key}')">+ Adicionar</button>
           </div>
           ${marcas}
+          ${sugestoes}
           ${itens.length
             ? `<div class="est-grid">${itens.map(i => `
                 <button type="button" class="est-card" onclick="openEstModal(${i.id})" title="Clique para editar">
@@ -5351,7 +5377,7 @@
     document.getElementById('estTexto').placeholder = sec.exTexto;
   }
 
-  function openEstModal(id, secao) {
+  function openEstModal(id, secao, sugIx) {
     editingEstId = id || null;
     const i = editingEstId ? estCache.find(x => x.id === editingEstId) : null;
     const sel = document.getElementById('estSecao');
@@ -5359,9 +5385,11 @@
     sel.value = i ? i.secao : (secao || EST_SECOES[0].key);
     const nomeSec = EST_SECOES.find(x => x.key === sel.value)?.label || '';
     document.getElementById('estModalTitle').textContent = i ? 'Editar' : `Novo em ${nomeSec}`;
-    document.getElementById('estTitulo').value = i?.titulo || '';
-    document.getElementById('estDetalhe').value = i?.detalhe || '';
-    document.getElementById('estTexto').value = i?.texto || '';
+    const sg = !i && sugIx != null ? (EST_SECOES.find(x => x.key === sel.value)?.sugestoes || [])[sugIx] : null;
+    const base = i || sg || {};
+    document.getElementById('estTitulo').value = base.titulo || '';
+    document.getElementById('estDetalhe').value = base.detalhe || '';
+    document.getElementById('estTexto').value = base.texto || '';
     document.getElementById('estDeleteBtn').style.display = i ? '' : 'none';
     document.getElementById('estModalError').style.display = 'none';
     estAtualizaRotulos();
