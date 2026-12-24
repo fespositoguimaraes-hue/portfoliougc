@@ -935,6 +935,22 @@
     }
     .fin-panel-head h3 { font-size: 16px; }
     .fin-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .rec-ver { display: block; margin-top: 8px; padding: 0; border: none; background: none; font: inherit; font-size: 12px; font-weight: 600; color: var(--green-dark); text-decoration: underline; cursor: pointer; text-align: left; }
+    .rec-resumo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .rec-resumo div { background: #faf8f5; border-radius: 10px; padding: 10px 12px; font-size: 12px; color: #77716b; }
+    .rec-resumo b { display: block; margin-top: 2px; font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }
+    @media (max-width: 560px) {
+      .rec-resumo { grid-template-columns: 1fr; gap: 4px; }
+      .rec-resumo div { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; }
+      .rec-resumo b { margin-top: 0; }
+    }
+    .rec-dia { display: flex; justify-content: space-between; gap: 10px; margin: 16px 0 6px; font-size: 13px; font-weight: 700; }
+    .rec-linha { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 6px; background: #faf8f5; border-radius: 10px; font-size: 14px; cursor: pointer; }
+    .rec-linha input { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--green); }
+    .rec-linha .nome { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .rec-linha .nome small { display: block; font-size: 12px; color: #77716b; }
+    .rec-linha .valor { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .rec-linha.ok { background: #eef4ef; }
     .camp-edit-pags { border: 1px solid var(--detail); border-radius: 6px; background: #faf8f5; }
     .camp-edit-pag { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; font-size: 13px; }
     .camp-edit-pag + .camp-edit-pag { border-top: 1px solid var(--detail); }
@@ -1690,6 +1706,23 @@
       <button class="btn btn-secondary" onclick="fecharNovaSenha()">Agora não</button>
       <button class="btn btn-primary" id="novaSenhaSalvar" onclick="salvarNovaSenha()">Salvar senha</button>
     </div>
+  </div>
+</div>
+
+<!-- Modal: recebidos do mês, para conferir com o banco -->
+<div class="modal" id="recModal">
+  <div class="modal-content" style="max-width: 620px;">
+    <div class="modal-header">
+      <h2 id="recTitulo">Recebidos</h2>
+      <button class="modal-close" aria-label="Fechar" onclick="closeRecebidos()">×</button>
+    </div>
+    <p style="font-size: 13px; line-height: 1.5; color: #77716b; margin-bottom: 12px;">Compare com o extrato do banco e marque o que já conferiu.</p>
+    <div id="recResumo" class="rec-resumo"></div>
+    <div class="fin-chips">
+      <button type="button" class="fin-chip" id="recTodos" onclick="setRecFiltro(false)">Todos</button>
+      <button type="button" class="fin-chip" id="recFalta" onclick="setRecFiltro(true)">Falta conferir</button>
+    </div>
+    <div id="recLista"></div>
   </div>
 </div>
 
@@ -4012,6 +4045,62 @@
     renderCampanhas();
   }
 
+  // recebido: mesma conta da aba Finanças (todas as entradas da empresa que caíram no mês, com ou sem campanha)
+  function campRecebidos() {
+    return campEntradasEmpresa.filter(p => {
+      if (p.status === 'pendente') return false;
+      if (!campMes) return true;
+      const d = finParseData(p.data);
+      return d.a === campMes.a && d.m === campMes.m;
+    });
+  }
+
+  // ---------- lista de recebidos, para conferir com o extrato do banco ----------
+  // o que já foi conferido fica guardado neste navegador
+  const REC_CHAVE = 'recebidosConferidos';
+  let recSoFalta = false;
+  let recConferidos = new Set();
+  try { recConferidos = new Set(JSON.parse(localStorage.getItem(REC_CHAVE) || '[]')); } catch (e) { /* começa vazio */ }
+
+  function openRecebidos() {
+    recSoFalta = false;
+    renderRecebidos();
+    document.getElementById('recModal').classList.add('show');
+  }
+  function closeRecebidos() { document.getElementById('recModal').classList.remove('show'); }
+  function setRecFiltro(soFalta) { recSoFalta = soFalta; renderRecebidos(); }
+  function toggleRecebido(id) {
+    if (recConferidos.has(id)) recConferidos.delete(id); else recConferidos.add(id);
+    try { localStorage.setItem(REC_CHAVE, JSON.stringify([...recConferidos])); } catch (e) { /* sem espaço: vale só agora */ }
+    renderRecebidos();
+    document.getElementById('rec-' + id)?.focus();
+  }
+  function renderRecebidos() {
+    const rows = campRecebidos().filter(r => Number(r.valor)).sort((a, b) => String(b.data).localeCompare(String(a.data)));
+    const ok = r => recConferidos.has(r.id);
+    const nFalta = rows.filter(r => !ok(r)).length;
+    document.getElementById('recTitulo').textContent = campMes ? `Recebidos em ${FIN_MESES[campMes.m].toLowerCase()}/${campMes.a}` : 'Recebidos de todos os meses';
+    document.getElementById('recResumo').innerHTML = `
+      <div>Total recebido<b>${finFmt(finSoma(rows, () => true))}</b></div>
+      <div>Conferido<b>${finFmt(finSoma(rows, ok))}</b></div>
+      <div>Falta conferir<b>${finFmt(finSoma(rows, r => !ok(r)))}</b></div>`;
+    document.getElementById('recTodos').textContent = `Todos (${rows.length})`;
+    document.getElementById('recFalta').textContent = `Falta conferir (${nFalta})`;
+    document.getElementById('recTodos').classList.toggle('active', !recSoFalta);
+    document.getElementById('recFalta').classList.toggle('active', recSoFalta);
+    const lista = recSoFalta ? rows.filter(r => !ok(r)) : rows;
+    const dias = [...new Set(lista.map(r => r.data))];
+    document.getElementById('recLista').innerHTML = dias.map(dia => {
+      const doDia = lista.filter(r => r.data === dia);
+      return `<div class="rec-dia"><span>${finDataBR(dia)}</span><span>${finFmt(finSoma(doDia, () => true))}</span></div>` +
+        doDia.map(r => `<label class="rec-linha ${ok(r) ? 'ok' : ''}">
+          <input type="checkbox" id="rec-${r.id}" ${ok(r) ? 'checked' : ''} onchange="toggleRecebido(${r.id})">
+          <span class="nome">${escRot(r.descricao)}<small>${escRot(r.categoria || 'Sem categoria')}${r.campanha_id ? '' : ' · sem campanha ligada'}</small></span>
+          <span class="valor">${finFmt(r.valor)}</span>
+        </label>`).join('');
+    }).join('') || `<div class="empty-state">${rows.length ? 'Tudo conferido.' : 'Nenhum pagamento recebido neste período.'}</div>`;
+  }
+
   function renderCampanhas() {
     const box = document.getElementById('campLista');
     if (!box) return;
@@ -4022,13 +4111,7 @@
 
     // fechado, recebido e a receber seguem o mês escolhido; atrasado soma tudo
     const tot = (lista, k) => lista.reduce((s, x) => s + x.r[k], 0);
-    // recebido: mesma conta da aba Finanças (todas as entradas da empresa que caíram no mês, com ou sem campanha)
-    const pagasNoMes = campEntradasEmpresa.filter(p => {
-      if (p.status === 'pendente') return false;
-      if (!campMes) return true;
-      const d = finParseData(p.data);
-      return d.a === campMes.a && d.m === campMes.m;
-    });
+    const pagasNoMes = campRecebidos();
     const recebidoMes = finSoma(pagasNoMes, () => true);
     // a receber: parcelas pendentes com vencimento no mês escolhido (ou todas, em "Todos os meses")
     const pendentesNoMes = campParcelas.filter(p => {
@@ -4042,12 +4125,27 @@
     const nAtrasadas = resumos.filter(x => x.r.atrasadas.length).length;
     const emProducao = doMes.filter(x => x.c.status !== 'Entregue').length;
     const naoBatem = resumos.filter(x => x.r.diferenca !== 0).length;
+    // vídeos: soma a "Qtd de entregas" de todas as campanhas, de qualquer tipo
+    const somaVideos = lista => lista.reduce((t, x) => t + (Number(x.c.qtd) || 1), 0);
+    const nVideos = somaVideos(doMes);
+    // média por mês: só campanhas com data de fechamento preenchida (as importadas sem data
+    // cairiam todas no mês da importação) e só meses que têm campanha, até o mês atual
+    const mesAtual = finHojeISO().slice(0, 7);
+    const comData = resumos.filter(x => x.c.data_fechamento && x.c.data_fechamento.slice(0, 7) <= mesAtual);
+    const semData = resumos.filter(x => !x.c.data_fechamento).length;
+    const nMeses = new Set(comData.map(x => x.c.data_fechamento.slice(0, 7))).size;
+    const media = n => (n / nMeses).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+    const mediaSub = nMeses
+      ? `${media(comData.length)} campanhas por mês · conta de ${nMeses} ${nMeses === 1 ? 'mês' : 'meses'}${semData ? ` · ${semData} sem data de fechamento ${semData === 1 ? 'ficou' : 'ficaram'} de fora` : ''}`
+      : 'preencha a data de fechamento das campanhas';
     document.getElementById('campCards').innerHTML = `
       ${finCard(campMes ? 'Fechado no mês' : 'Total fechado', tot(doMes, 'valor'), '', `${doMes.length} ${doMes.length === 1 ? 'campanha' : 'campanhas'}${campMes ? ' em ' + nomeMes : ''} · ${emProducao} em produção`)}
-      ${finCard(campMes ? 'Recebido no mês' : 'Recebido', recebidoMes, 'c-green', campMes ? `pagamentos que caíram em ${nomeMes}` : '')}
+      ${finCard(campMes ? 'Recebido no mês' : 'Recebido', recebidoMes, 'c-green', (campMes ? `pagamentos que caíram em ${nomeMes}` : 'todos os meses') + '<button type="button" class="rec-ver" onclick="openRecebidos()">Ver lista e conferir</button>')}
       ${campMes ? finCard('A receber (geral)', tot(resumos, 'aReceber'), 'c-amber', 'todas as campanhas, de qualquer mês') : ''}
       ${finCard(campMes ? 'A receber no mês' : 'A receber', aReceberMes, 'c-amber', campMes ? (nCampReceber ? `previsto para ${nomeMes} · ${nCampReceber} ${nCampReceber === 1 ? 'campanha' : 'campanhas'}` : `nada previsto para ${nomeMes}`) : 'todas as campanhas')}
       ${finCard('Atrasado', tot(resumos, 'atrasado'), 'c-red', nAtrasadas ? `${nAtrasadas} ${nAtrasadas === 1 ? 'campanha' : 'campanhas'} · todos os meses` : 'nada atrasado')}
+      ${finCard(campMes ? 'Vídeos no mês' : 'Total de vídeos', `${nVideos}`, '', `em ${doMes.length} ${doMes.length === 1 ? 'campanha' : 'campanhas'}${campMes ? ' de ' + nomeMes : ''}`)}
+      ${finCard('Média por mês', nMeses ? `${media(somaVideos(comData))} vídeos` : '—', '', mediaSub)}
       ${naoBatem ? finCard('Não batem', `${naoBatem}`, 'c-red', 'campanhas com valor diferente dos pagamentos') : ''}
     `;
 
